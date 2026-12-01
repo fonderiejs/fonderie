@@ -1117,6 +1117,25 @@ test('invitation.accept: PIN without an account email → 400, not a global rede
 	assert.equal(res.status, 400);
 });
 
+test('invitation.accept: PIN from an UNVERIFIED address → 403, unless the app opts out', async () => {
+	const { invitationController } = await import('../controllers/invitation.controller');
+	const store = {
+		query: async () => [],
+		transaction: async (fn: (tx: unknown) => unknown) => fn(store),
+	} as unknown as IStoreAdapter;
+	const unverified = () => makeCtx({ user: { id: 'u-1', email: 'me@example.com', emailVerifiedAt: null } as never, body: { pin: '123456' } });
+	const refused = await invitationController(store, '7d').accept(unverified());
+	assert.equal(refused.status, 403);
+	assert.equal(((await refused.json()) as { reason: string }).reason, 'EMAIL_NOT_VERIFIED');
+	// Opted out, and verified: both reach the lookup (which finds nothing here).
+	const optedOut = await invitationController(store, '7d', undefined, { invitationPinRequiresVerifiedEmail: false }).accept(unverified());
+	assert.equal(optedOut.status, 404);
+	const ok = await invitationController(store, '7d').accept(
+		makeCtx({ user: { id: 'u-1', email: 'me@example.com', emailVerifiedAt: new Date() } as never, body: { pin: '123456' } }),
+	);
+	assert.equal(ok.status, 404);
+});
+
 // ── Security: last-owner removal guard (H5) ──────────────────────────
 
 test('member.remove: 400 when removing the workspace owner', async () => {

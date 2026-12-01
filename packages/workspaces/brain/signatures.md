@@ -25,6 +25,7 @@ interface IWorkspacesConfig {
     managerRoles?: string[];
     invitationUrl?: string;
     invitationAccountMatch?: 'email-when-present' | 'email' | 'any';
+    invitationPinRequiresVerifiedEmail?: boolean;
     personalWorkspace?: boolean;
     routes?: Partial<Record<WorkspaceRouteId, WorkspaceRouteOverride>>;
 }

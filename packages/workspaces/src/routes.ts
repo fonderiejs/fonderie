@@ -82,6 +82,7 @@ export function buildWorkspaceRoutes(
 	const invitation = invitationController(store, ttl, bus, {
 		...(config.invitationUrl ? { invitationUrl: config.invitationUrl } : {}),
 		...(config.invitationAccountMatch ? { invitationAccountMatch: config.invitationAccountMatch } : {}),
+		...(config.invitationPinRequiresVerifiedEmail === false ? { invitationPinRequiresVerifiedEmail: false } : {}),
 	});
 
 	// Apply an optional per-route method/path override (config.routes) keyed by a
