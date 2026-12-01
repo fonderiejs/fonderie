@@ -25,6 +25,8 @@ export interface IInvitationControllerOptions {
 	invitationUrl?: string;
 	// See IWorkspacesConfig.invitationAccountMatch.
 	invitationAccountMatch?: InvitationAccountMatch;
+	// See IWorkspacesConfig.invitationPinRequiresVerifiedEmail.
+	invitationPinRequiresVerifiedEmail?: boolean;
 }
 
 // Who the email says it is from, and which team: an invitation from an
@@ -296,6 +298,17 @@ export function invitationController(
 						HTTP.BAD_REQUEST,
 						'NO_EMAIL_ON_ACCOUNT',
 						'This account has no email address — use the invitation link instead of the PIN',
+					);
+				}
+				// The binding above is to an address the account OWNS. An unverified
+				// one is only typed: anyone could register the invited address and
+				// then guess six digits. The link carries its own proof; the PIN
+				// does not.
+				if (options.invitationPinRequiresVerifiedEmail !== false && !ctx.user!.emailVerifiedAt) {
+					return setApiResponse(
+						HTTP.FORBIDDEN,
+						'EMAIL_NOT_VERIFIED',
+						'Verify your email address to use an invitation code — or open the link in the invitation email',
 					);
 				}
 

@@ -94,6 +94,12 @@ async function person(first = 'Ana'): Promise<Person> {
 	return { id: r.result['user'].id as string, email, token: r.result['tokens'].access as string };
 }
 
+// The PIN only redeems for a VERIFIED address (the link carries its own proof).
+async function verified(p: Person): Promise<Person> {
+	await store.query(`UPDATE fonderie_users SET email_verified_at = now() WHERE id = $1`, [p.id]);
+	return p;
+}
+
 async function team(): Promise<{ owner: Person; ws: string }> {
 	const owner = await person('Olivia');
 	const r = await call(owner.token, 'POST', '/workspaces', { name: `Crew ${n}-${Date.now()}` });
@@ -179,7 +185,7 @@ test('inviting the same address twice keeps ONE pending invitation, whatever the
 
 test('resend replaces the code: the old PIN stops working, the new one joins', { skip }, async () => {
 	const { owner, ws } = await team();
-	const p = await person('Rita');
+	const p = await verified(await person('Rita'));
 	await call(owner.token, 'POST', '/workspaces/invitations', { email: p.email }, ws);
 	const first = lastInvitationEmail().data;
 	const [inv] = await pending(owner, ws);
@@ -194,6 +200,27 @@ test('resend replaces the code: the old PIN stops working, the new one joins', {
 	const oldLink = await call(p.token, 'POST', '/workspaces/invitations/accept', { token: first['token'] });
 	assert.equal(oldLink.reason, 'INVITATION_NOT_FOUND');
 	assert.equal((await call(p.token, 'POST', '/workspaces/invitations/accept', { pin: second['pin'] })).status, 200);
+});
+
+test('the PIN redeems only for a VERIFIED address; the link needs no such proof', { skip }, async () => {
+	const { owner, ws } = await team();
+	// Anyone can register an address they do not own. Until it is verified the
+	// PIN's binding to "the invited address" is a binding to something typed.
+	const p = await person('Una');
+	await call(owner.token, 'POST', '/workspaces/invitations', { email: p.email }, ws);
+	const { pin } = lastInvitationEmail().data;
+	const refused = await call(p.token, 'POST', '/workspaces/invitations/accept', { pin });
+	assert.equal(refused.status, 403, JSON.stringify(refused));
+	assert.equal(refused.reason, 'EMAIL_NOT_VERIFIED');
+	assert.equal((await pending(owner, ws)).length, 1, 'a refused PIN leaves the invitation pending');
+	await verified(p);
+	assert.equal((await call(p.token, 'POST', '/workspaces/invitations/accept', { pin })).status, 200);
+
+	// The link is a 32-byte secret only the inbox received: it is the proof.
+	const q = await person('Lea');
+	await call(owner.token, 'POST', '/workspaces/invitations', { email: q.email }, ws);
+	const link = await call(q.token, 'POST', '/workspaces/invitations/accept', { token: lastInvitationEmail().data['token'] });
+	assert.equal(link.status, 200, JSON.stringify(link));
 });
 
 test('an invitation link joins ONCE, even when a double tap races it', { skip }, async () => {
@@ -232,7 +259,7 @@ test('a link only joins the account it was sent to: another signed-in account is
 
 test("an invite sent to a '+tag' address is the same person: link and PIN both join the base account", { skip }, async () => {
 	const { owner, ws } = await team();
-	const [byLink, byPin] = [await person('Lin'), await person('Pia')];
+	const [byLink, byPin] = [await person('Lin'), await verified(await person('Pia'))];
 	const alias = (email: string) => email.replace('@', '+crew@').replace(/^./, (c) => c.toUpperCase());
 
 	await call(owner.token, 'POST', '/workspaces/invitations', { email: alias(byLink.email) }, ws);

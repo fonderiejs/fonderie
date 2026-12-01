@@ -130,6 +130,14 @@ export interface IWorkspacesConfig {
 	// refuses accounts with no email; 'any' is the pre-6.7 behaviour.
 	invitationAccountMatch?: 'email-when-present' | 'email' | 'any';
 
+	// The 6-digit PIN is only as strong as the proof that the accepting
+	// account OWNS the invited address — and until an address is verified it is
+	// only typed. Default true: an account whose email is not verified cannot
+	// redeem a PIN (403 EMAIL_NOT_VERIFIED); it verifies first or uses the
+	// link. false restores the earlier behaviour — only for an app with no
+	// email verification at all.
+	invitationPinRequiresVerifiedEmail?: boolean;
+
 	// Auto-create a personal workspace when user.registered fires.
 	// Requires an EventBus to be passed to WorkspacesModule. Default: true
 	personalWorkspace?: boolean;
