@@ -79,7 +79,9 @@ jobs:
           # 'createCommitOnBranch')` (a transient 5xx the action doesn't retry),
           # once silently, both times mid-release. git-cli uses plain git over
           # the checkout credentials instead: no GraphQL, no shared failure mode.
-          commitMode: git-cli
+          # (v2 takes this as the boolean `push-with-git-cli`; the older
+          # `commitMode: git-cli` is rejected and fails the whole step.)
+          push-with-git-cli: true
           # `version-script` regenerates brain.json after the bumps so its
           # sdkVersions match the new package versions — otherwise the
           # docs:brain freshness gate fails on the very next push (learned the
