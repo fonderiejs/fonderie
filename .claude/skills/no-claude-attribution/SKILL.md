@@ -77,17 +77,18 @@ what you remember writing:
 
 ```bash
 # commits not yet on the remote branch (must print nothing)
-git log @{u}..HEAD -i --format='%h %s' \
-  --grep='co-authored-by: claude' --grep='generated with.*claude' --grep='anthropic.com'
+git log @{u}..HEAD -i -E --format='%h %s' \
+  --grep='co-authored-by:.*(claude|anthropic)' --grep='generated with \[?claude' --grep='noreply@anthropic\.com'
 
 # a PR, before merging it (must print 0 and 0)
-ATTR='co-authored-by:.*(claude|anthropic)|generated with.*claude|noreply@anthropic\.com'
+ATTR='co-authored-by:.*(claude|anthropic)|generated with \[?claude|noreply@anthropic\.com'
 gh pr view <n> --json body --jq '.body' | grep -Eci "$ATTR"
 gh pr view <n> --json commits --jq '.commits[].messageBody' | grep -Eci "$ATTR"
 ```
 
-The pattern is attribution, not the word: a PR or commit may talk about
-Claude (this skill's own PR does).
+The pattern is the attribution line itself, not the word: a PR or commit may
+talk about Claude, or about the "generated with" line (this skill's own PR
+does both — a looser pattern flagged its description twice).
 
 An empty result only means something when the range is not empty: if
 `git log @{u}..HEAD --oneline` prints nothing either, you checked no commits.

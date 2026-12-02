@@ -7,7 +7,7 @@
 # Lines git will strip (starting with '#') are ignored. This only sees commits
 # made on this machine — a squash merge on GitHub is checked by hand (SKILL.md).
 
-pattern='^[[:space:]]*co-authored-by:.*(claude|anthropic)|generated with.*claude|noreply@anthropic\.com'
+pattern='^[[:space:]]*co-authored-by:.*(claude|anthropic)|generated with \[?claude|noreply@anthropic\.com'
 
 found=$(grep -v '^#' "$1" | grep -Ein "$pattern")
 if [ -n "$found" ]; then
