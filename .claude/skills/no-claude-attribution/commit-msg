@@ -1,0 +1,18 @@
+#!/bin/sh
+# commit-msg hook: refuses a message that names Claude or Anthropic as an
+# author, co-author or generator. Source of truth:
+#   .claude/skills/no-claude-attribution/commit-msg   (see SKILL.md there)
+# Install per clone:  cp <that file> .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+#
+# Lines git will strip (starting with '#') are ignored. This only sees commits
+# made on this machine — a squash merge on GitHub is checked by hand (SKILL.md).
+
+pattern='^[[:space:]]*co-authored-by:.*(claude|anthropic)|generated with \[?claude|noreply@anthropic\.com'
+
+found=$(grep -v '^#' "$1" | grep -Ein "$pattern")
+if [ -n "$found" ]; then
+	echo "commit-msg: refused — the message carries Claude/Anthropic attribution:" >&2
+	echo "$found" | sed 's/^/    /' >&2
+	echo "Remove that line and commit again (.claude/skills/no-claude-attribution)." >&2
+	exit 1
+fi
