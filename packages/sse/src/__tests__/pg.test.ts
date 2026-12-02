@@ -39,7 +39,11 @@ test('PgBroadcaster: a message published on one instance reaches another', { ski
 });
 
 test("SseModule + PgBroadcaster: a brick's own NOTIFY (config changed) reaches a live stream", { skip }, async () => {
-	// The config brick's catalog entry, as @fonderie/config declares it.
+	// The config brick's catalog entry, as @fonderie/config declares it — on a
+	// channel of this test's own. NOTIFY is per database, and CI gives every
+	// suite the same one: on the real 'fonderie_config_changed' a config write
+	// from @fonderie/config's suite (scope 'all') arrived first and failed this.
+	const NOTIFY_CHANNEL = 'fonderie_sse_test_config_changed';
 	const configLike: IFonderieModule = {
 		name: '@fonderie/test-config',
 		install() {},
@@ -48,7 +52,7 @@ test("SseModule + PgBroadcaster: a brick's own NOTIFY (config changed) reaches a
 				type: 'fonderie.config.changed',
 				description: 'Remote config changed',
 				audience: 'public',
-				source: { notify: 'fonderie_config_changed' },
+				source: { notify: NOTIFY_CHANNEL },
 				project: (env) => ({ environment: env }),
 			},
 		],
@@ -71,8 +75,8 @@ test("SseModule + PgBroadcaster: a brick's own NOTIFY (config changed) reaches a
 		const decoder = new TextDecoder();
 		let text = '';
 		while (!text.includes('fonderie.stream.reset')) text += decoder.decode((await reader.read()).value, { stream: true });
-		// Exactly what setConfigEntry/deleteConfigEntry send inside their transaction:
-		await writer.query("SELECT pg_notify('fonderie_config_changed', 'production')");
+		// What setConfigEntry/deleteConfigEntry send inside their transaction (the scope as payload):
+		await writer.query('SELECT pg_notify($1, $2)', [NOTIFY_CHANNEL, 'production']);
 		while (!text.includes('event: fonderie.config.changed')) text += decoder.decode((await reader.read()).value, { stream: true });
 		assert.match(text, /data: \{"type":"fonderie\.config\.changed","data":\{"environment":"production"\}/);
 	} finally {
