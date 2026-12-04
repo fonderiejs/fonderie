@@ -79,6 +79,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      # The npm this repo declares (package.json "packageManager") and the one
+      # release.yml and Dependabot run — not the 10.x bundled with Node 22. The
+      # two write different lockfiles: npm 11 records a package's `libc`, npm 10
+      # drops it, so check:lockfile below failed every Dependabot PR that
+      # touched a package declaring one (biome 2.6.9), before any test ran.
+      - run: npm install -g npm@^11
       - run: npm ci
       # Lint shipped code (packages/) at error severity — fast, no build needed.
       - run: npm run lint:ci
