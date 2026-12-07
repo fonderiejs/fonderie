@@ -60,8 +60,8 @@
 		"@fonderie/permissions": "../permissions",
 		"@fonderie/billing": "../billing",
 		"koa": "^3.3.0",
-		"@types/koa": "^3.0.3",
-		"@types/node": "^26.6.6",
+		"@types/koa": "^3.0.4",
+		"@types/node": "^26.6.11",
 		"tsx": "^4.23.15",
 		"tsup": "^9.0.0",
 		"typescript": "^6.0.3"
