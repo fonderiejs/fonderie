@@ -72,9 +72,9 @@
 		"@fonderie/events": "../events",
 		"@fonderie/permissions": "../permissions",
 		"@fonderie/store": "../store",
-		"@types/node": "^26.6.6",
+		"@types/node": "^26.6.12",
 		"tsup": "^9.0.0",
-		"tsx": "^4.23.15",
+		"tsx": "^4.23.16",
 		"typescript": "^6.0.3"
 	},
 	"publishConfig": {

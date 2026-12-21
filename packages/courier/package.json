@@ -50,7 +50,7 @@
 		"check": "biome check --write src"
 	},
 	"dependencies": {
-		"nodemailer": "^10.3.1"
+		"nodemailer": "^10.6.7"
 	},
 	"peerDependencies": {
 		"@fonderie/core": "^0.33.0",
@@ -70,10 +70,10 @@
 		"@fonderie/core": "../core",
 		"@fonderie/events": "../events",
 		"@fonderie/store": "../store",
-		"@types/node": "^26.6.6",
+		"@types/node": "^26.6.12",
 		"@types/nodemailer": "^8.0.2",
 		"tsup": "^9.0.0",
-		"tsx": "^4.23.15",
+		"tsx": "^4.23.16",
 		"typescript": "^6.0.3"
 	},
 	"publishConfig": {
