@@ -42,14 +42,14 @@
 		"react": ">=18.0.0"
 	},
 	"devDependencies": {
-		"@react-native-async-storage/async-storage": "3.1.1",
-		"@types/node": "^26.6.6",
-		"@types/react": "^19.3.0",
+		"@react-native-async-storage/async-storage": "3.2.1",
+		"@types/node": "^26.6.12",
+		"@types/react": "^19.3.4",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-native": "0.87.0",
 		"tsup": "^9.0.0",
-		"tsx": "^4.23.15",
+		"tsx": "^4.23.16",
 		"typescript": "^6.0.3"
 	},
 	"publishConfig": {

@@ -59,8 +59,8 @@
 		"@fonderie/workspaces": "../workspaces",
 		"@fonderie/permissions": "../permissions",
 		"@fonderie/billing": "../billing",
-		"@types/node": "^26.6.6",
-		"tsx": "^4.23.15",
+		"@types/node": "^26.6.12",
+		"tsx": "^4.23.16",
 		"tsup": "^9.0.0",
 		"typescript": "^6.0.3"
 	},
